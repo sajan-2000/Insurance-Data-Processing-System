@@ -3,27 +3,27 @@ const mongoose = require('mongoose');
 const userSchema = new mongoose.Schema({
   firstName: {
     type: String,
-    required: true
+    required: false
   },
   dob: {
     type: Date,
-    required: true
+    required: false
   },
   address: {
     type: String,
-    required: true
+    required: false
   },
   phone: {
     type: String,
-    required: true
+    required: false
   },
   state: {
     type: String,
-    required: true
+    required: false
   },
   zip: {
     type: String,
-    required: true
+    required: false
   },
   email: {
     type: String,
@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema({
   },
   userType: {
     type: String,
-    required: true
+    required: false
   }
 }, {
   timestamps: true

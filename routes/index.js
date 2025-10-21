@@ -41,10 +41,7 @@ router.get('/', (req, res) => {
         aggregated: 'GET /api/data/policies/aggregated'
       },
       schedule: {
-        schedule: 'POST /api/schedule/schedule',
-        messages: 'GET /api/schedule/messages',
-        cancel: 'DELETE /api/schedule/cancel/:jobId',
-        status: 'GET /api/schedule/status'
+        message: 'POST /api/schedule/message'
       },
       health: 'GET /api/health'
     }

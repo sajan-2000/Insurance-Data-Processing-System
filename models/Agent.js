@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const agentSchema = new mongoose.Schema({
   agentName: {
     type: String,
-    required: true
+    required: false
   }
 }, {
   timestamps: true

@@ -24,8 +24,7 @@ A comprehensive backend system for processing insurance data with advanced serve
 - **ODM**: Mongoose
 - **File Upload**: multer
 - **Spreadsheet Parsing**: xlsx
-- **Task Scheduling**: node-cron
-- **CPU Monitoring**: os-utils
+- **CPU Monitoring**: pidusage
 
 ## Project Structure
 
@@ -130,27 +129,16 @@ If you prefer manual setup:
 ### Scheduler
 
 #### Schedule Message
-- **POST** `/api/schedule/schedule`
+- **POST** `/api/schedule/message`
 - **Body**: 
   ```json
   {
-    "message": "Your message here",
+    "message": "Policy renewal reminder",
     "day": "2024-12-25",
-    "time": "14:30:00"
+    "time": "09:00:00"
   }
   ```
-
-#### Get Scheduled Messages
-- **GET** `/api/schedule/messages`
-- **Description**: Get all scheduled messages
-
-#### Cancel Scheduled Job
-- **DELETE** `/api/schedule/cancel/:jobId`
-- **Description**: Cancel a specific scheduled job
-
-#### Get Scheduler Status
-- **GET** `/api/schedule/status`
-- **Description**: Get scheduler status and statistics
+- **Description**: Saves a message to the database with scheduling information (day and time)
 
 ### Health Check
 - **GET** `/health`
@@ -171,7 +159,7 @@ curl "http://localhost:3000/api/data/policies/search?username=John"
 
 ### Schedule a Message
 ```bash
-curl -X POST http://localhost:3000/api/schedule/schedule \
+curl -X POST http://localhost:3000/api/schedule/message \
   -H "Content-Type: application/json" \
   -d '{
     "message": "Policy renewal reminder",
@@ -191,6 +179,11 @@ curl -X POST http://localhost:3000/api/schedule/schedule \
 - File uploads are processed in worker threads
 - Non-blocking main server thread
 - Progress logging and error handling
+
+### Message Scheduling
+- Saves messages to database with day and time information
+- Simple and straightforward scheduling without cron
+- Messages stored in MongoDB for easy retrieval
 
 ### Data Models
 - **Agent**: Insurance agent information

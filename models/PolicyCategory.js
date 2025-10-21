@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const policyCategorySchema = new mongoose.Schema({
   category_name: {
     type: String,
-    required: true
+    required: false
   }
 }, {
   timestamps: true

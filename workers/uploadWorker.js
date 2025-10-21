@@ -50,41 +50,84 @@ async function processFile(filePath) {
           continue;
         }
 
-        // 2. Look up all related documents. We will NOT create them if they don't exist.
-        const user = await User.findOne({ email: row.email });
-        const account = await Account.findOne({ accountName: row.account_name });
-        const policyCategory = await PolicyCategory.findOne({ category_name: row.category_name });
-        const policyCarrier = await PolicyCarrier.findOne({ company_name: row.company_name });
-        // Optional: Look up agent if needed. The 'agent' column exists in your file.
-        // const agent = await Agent.findOne({ agentName: row.agent });
-
-        // 3. Validate that all required related documents were found in the database.
-        if (!user || !account || !policyCategory || !policyCarrier) {
-          console.warn(`Row ${rowNum}: SKIPPED - One or more related items were not found in the DB. User: ${!!user}, Account: ${!!account}, Category: ${!!policyCategory}, Carrier: ${!!policyCarrier}`);
-          continue;
+        // 2. Create or find User (only if email is provided)
+        let user = null;
+        if (row.email) {
+          user = await User.findOne({ email: row.email });
+          if (!user) {
+            user = new User({
+              firstName: row.firstname,
+              dob: row.dob ? new Date(row.dob) : undefined,
+              address: row.address,
+              phone: row.phone,
+              state: row.state,
+              zip: row.zip,
+              email: row.email,
+              gender: row.gender,
+              userType: row.userType
+            });
+            await user.save();
+          }
         }
 
-        // 4. Prepare the policy data for creation or update
+        // 3. Create or find Account (only if account_name is provided)
+        let account = null;
+        if (row.account_name) {
+          account = await Account.findOne({ accountName: row.account_name });
+          if (!account) {
+            account = new Account({ accountName: row.account_name });
+            await account.save();
+          }
+        }
+
+        // 4. Create or find PolicyCategory (only if category_name is provided)
+        let policyCategory = null;
+        if (row.category_name) {
+          policyCategory = await PolicyCategory.findOne({ category_name: row.category_name });
+          if (!policyCategory) {
+            policyCategory = new PolicyCategory({ category_name: row.category_name });
+            await policyCategory.save();
+          }
+        }
+
+        // 5. Create or find PolicyCarrier (only if company_name is provided)
+        let policyCarrier = null;
+        if (row.company_name) {
+          policyCarrier = await PolicyCarrier.findOne({ company_name: row.company_name });
+          if (!policyCarrier) {
+            policyCarrier = new PolicyCarrier({ company_name: row.company_name });
+            await policyCarrier.save();
+          }
+        }
+
+        // 6. Create or find Agent (only if agent is provided)
+        let agent = null;
+        if (row.agent) {
+          agent = await Agent.findOne({ agentName: row.agent });
+          if (!agent) {
+            agent = new Agent({ agentName: row.agent });
+            await agent.save();
+          }
+        }
+
+        // 7. Prepare the policy data for creation or update
         const policyData = {
           policy_number: String(row.policy_number).trim(),
           policy_start_date: row.policy_start_date ? new Date(row.policy_start_date) : undefined,
           policy_end_date: row.policy_end_date ? new Date(row.policy_end_date) : undefined,
-          policy_category_id: policyCategory._id,
-          company_id: policyCarrier._id,
-          user_id: user._id
-          // If you want to link the agent, add the field to your Policy model
-          // and uncomment the agent lookup above, then add:
-          // agent_id: agent ? agent._id : undefined
+          policy_category_id: policyCategory ? policyCategory._id : undefined,
+          company_id: policyCarrier ? policyCarrier._id : undefined,
+          user_id: user ? user._id : undefined
         };
 
-        // 5. Use findOneAndUpdate with "upsert" to update existing or insert new
+        // 8. Use findOneAndUpdate with "upsert" to update existing or insert new
         await Policy.findOneAndUpdate(
-          { policy_number: policyData.policy_number }, // Find a policy with this number
-          { $set: policyData },                        // Update it with this data
+          { policy_number: policyData.policy_number },
+          { $set: policyData },
           { 
-            upsert: true,        // If it doesn't exist, create it
-            new: true,           // Return the new/updated document
-            runValidators: true  // Run model schema validations
+            upsert: true,
+            new: true,
+            runValidators: true
           }
         );
 
